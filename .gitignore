@@ -1,0 +1,6 @@
+.vs/
+bin/
+obj/
+*.user
+study-task-tracker-final.db
+study-task-tracker-final.db-*
