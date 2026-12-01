@@ -10,7 +10,7 @@ With the .NET 10 SDK installed, run this command from the repository root.
 dotnet run --project StudyTaskTracker.WebApi
 ```
 
-The API applies the `InitialCreate` EF Core migration on startup. It creates a separate SQLite database, `StudyTaskTracker.WebApi/study-task-tracker-final.db`, with `Users` and `StudyTasks` tables. Each task references its owner through `OwnerId`. The task routes currently use the seeded demo account for local testing.
+The API applies EF Core migrations on startup. It creates a separate SQLite database, `StudyTaskTracker.WebApi/study-task-tracker-final.db`, with `Users` and `StudyTasks` tables. Each task references its owner through `OwnerId`. The task routes currently use the seeded demo account for local testing.
 
 Open [Swagger UI](http://localhost:5075/swagger) and run `GET /api/tasks`. Try `POST /api/tasks` with the following body, then use the returned ID to get, update, or delete that task.
 
@@ -21,3 +21,16 @@ Open [Swagger UI](http://localhost:5075/swagger) and run `GET /api/tasks`. Try `
   "dueDate": "2026-12-10"
 }
 ```
+
+## Register an account
+
+In Swagger, send `POST /api/auth/register` with a username and password.
+
+```json
+{
+  "username": "alice",
+  "password": "learn-local-track-2026"
+}
+```
+
+Registration returns `201 Created` with the account ID and username. It returns `400 Bad Request` for invalid input and `409 Conflict` if the username is already registered, regardless of capitalization. ASP.NET Core hashes the password before the repository stores the account. Login and user-specific task access are future milestones.

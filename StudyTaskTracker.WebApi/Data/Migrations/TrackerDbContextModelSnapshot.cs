@@ -53,11 +53,23 @@ namespace StudyTaskTracker.WebApi.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("NormalizedUsername")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Username")
                         .IsRequired()
+                        .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NormalizedUsername")
+                        .IsUnique();
 
                     b.ToTable("Users", (string)null);
 
@@ -65,6 +77,7 @@ namespace StudyTaskTracker.WebApi.Data.Migrations
                         new
                         {
                             Id = 1,
+                            NormalizedUsername = "DEMO",
                             Username = "demo"
                         });
                 });

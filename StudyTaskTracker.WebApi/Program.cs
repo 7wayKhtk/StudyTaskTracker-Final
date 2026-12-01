@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using StudyTaskTracker.WebApi.Data;
+using StudyTaskTracker.WebApi.Models;
 using StudyTaskTracker.WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +16,10 @@ string connectionString = new SqliteConnectionStringBuilder
 builder.Services.AddDbContext<TrackerDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<ITaskRepository, SqliteTaskRepository>();
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<IUserRepository, SqliteUserRepository>();
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 210_000);
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddSwaggerGen();

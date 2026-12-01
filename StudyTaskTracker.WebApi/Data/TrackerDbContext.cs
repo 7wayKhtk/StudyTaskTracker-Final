@@ -6,14 +6,17 @@ namespace StudyTaskTracker.WebApi.Data;
 internal sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options) : DbContext(options)
 {
     public DbSet<StudyTask> StudyTasks => Set<StudyTask>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var users = modelBuilder.Entity<User>();
         users.ToTable("Users");
         users.HasKey(user => user.Id);
-        users.Property(user => user.Username).IsRequired();
-        users.HasData(new User { Id = User.DemoId, Username = "demo" });
+        users.Property(user => user.Username).IsRequired().HasMaxLength(30);
+        users.Property(user => user.NormalizedUsername).IsRequired().HasMaxLength(30);
+        users.HasIndex(user => user.NormalizedUsername).IsUnique();
+        users.HasData(new User { Id = User.DemoId, Username = "demo", NormalizedUsername = "DEMO" });
 
         var tasks = modelBuilder.Entity<StudyTask>();
         tasks.ToTable("StudyTasks");
