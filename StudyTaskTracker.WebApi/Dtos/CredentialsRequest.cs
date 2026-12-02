@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StudyTaskTracker.WebApi.Dtos;
 
-public sealed class RegisterRequest
+public sealed class CredentialsRequest
 {
     [Required]
     [RegularExpression("[A-Za-z0-9._-]{3,30}",

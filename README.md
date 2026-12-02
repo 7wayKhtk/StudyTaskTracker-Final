@@ -33,4 +33,12 @@ In Swagger, send `POST /api/auth/register` with a username and password.
 }
 ```
 
-Registration returns `201 Created` with the account ID and username. It returns `400 Bad Request` for invalid input and `409 Conflict` if the username is already registered, regardless of capitalization. ASP.NET Core hashes the password before the repository stores the account. Login and user-specific task access are future milestones.
+Registration returns `201 Created` with the account ID and username. It returns `400 Bad Request` for invalid input and `409 Conflict` if the username is already registered, regardless of capitalization. ASP.NET Core hashes the password before the repository stores the account.
+
+## Log in and verify the session
+
+1. In a fresh private browser window, open [Swagger UI](http://localhost:5075/swagger) and run `GET /api/auth/me`. Expect `401 Unauthorized`.
+2. Send `POST /api/auth/login` with the username and password you registered. Expect `200 OK` with your account ID and username. The browser stores a session cookie valid for one hour.
+3. Run `GET /api/auth/me` in the same window. Expect `200 OK` with your account ID and username.
+
+For a command-line client, save the cookie from login and send it with your next request. The browser sends the cookie automatically in Swagger.
