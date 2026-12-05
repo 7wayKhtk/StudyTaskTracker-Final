@@ -18,6 +18,11 @@ internal sealed class SqliteTaskRepository(TrackerDbContext database) : ITaskRep
         return database.StudyTasks.SingleOrDefault(task => task.OwnerId == ownerId && task.Id == id);
     }
 
+    public bool ExistsForAnotherOwner(int ownerId, int id)
+    {
+        return database.StudyTasks.Any(task => task.Id == id && task.OwnerId != ownerId);
+    }
+
     public void Add(StudyTask task)
     {
         database.StudyTasks.Add(task);

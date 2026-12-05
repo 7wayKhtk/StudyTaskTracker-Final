@@ -5,38 +5,51 @@ namespace StudyTaskTracker.WebApi.Services;
 
 public sealed class TaskService(ITaskRepository repository)
 {
-    public IReadOnlyList<StudyTask> List()
+    public IReadOnlyList<StudyTask> List(int ownerId)
     {
-        return repository.ListForOwner(User.DemoId);
+        return repository.ListForOwner(ownerId);
     }
 
-    public StudyTask? Find(int id)
+    public (TaskOperationStatus Status, StudyTask? Task) Find(int ownerId, int id)
     {
-        return repository.FindForOwner(User.DemoId, id);
+        StudyTask? task = repository.FindForOwner(ownerId, id);
+        if (task is not null)
+        {
+            return (TaskOperationStatus.Succeeded, task);
+        }
+
+        return (repository.ExistsForAnotherOwner(ownerId, id)
+            ? TaskOperationStatus.Forbidden
+            : TaskOperationStatus.NotFound, null);
     }
 
-    public StudyTask Add(string title, string course, DateOnly dueDate)
+    public StudyTask Add(int ownerId, string title, string course, DateOnly dueDate)
     {
-        var task = new StudyTask(0, title.Trim(), course.Trim(), dueDate, User.DemoId);
+        var task = new StudyTask(0, title.Trim(), course.Trim(), dueDate, ownerId);
         repository.Add(task);
         return task;
     }
 
-    public bool Update(int id, string title, string course, DateOnly dueDate, bool isCompleted)
+    public TaskOperationStatus Update(int ownerId, int id, string title, string course, DateOnly dueDate, bool isCompleted)
     {
-        StudyTask? task = Find(id);
+        var (status, task) = Find(ownerId, id);
         if (task is null)
         {
-            return false;
+            return status;
         }
 
         task.UpdateDetails(title.Trim(), course.Trim(), dueDate, isCompleted);
-        return repository.SaveChanges();
+        return repository.SaveChanges() ? TaskOperationStatus.Succeeded : TaskOperationStatus.NotFound;
     }
 
-    public bool Delete(int id)
+    public TaskOperationStatus Delete(int ownerId, int id)
     {
-        StudyTask? task = Find(id);
-        return task is not null && repository.Delete(task);
+        var (status, task) = Find(ownerId, id);
+        if (task is null)
+        {
+            return status;
+        }
+
+        return repository.Delete(task) ? TaskOperationStatus.Succeeded : TaskOperationStatus.NotFound;
     }
 }

@@ -10,17 +10,7 @@ With the .NET 10 SDK installed, run this command from the repository root.
 dotnet run --project StudyTaskTracker.WebApi
 ```
 
-The API applies EF Core migrations on startup. It creates a separate SQLite database, `StudyTaskTracker.WebApi/study-task-tracker-final.db`, with `Users` and `StudyTasks` tables. Each task references its owner through `OwnerId`. The task routes currently use the seeded demo account for local testing.
-
-Open [Swagger UI](http://localhost:5075/swagger) and run `GET /api/tasks`. Try `POST /api/tasks` with the following body, then use the returned ID to get, update, or delete that task.
-
-```json
-{
-  "title": "Finish lab report",
-  "course": "Databases",
-  "dueDate": "2026-12-10"
-}
-```
+The API applies EF Core migrations on startup. It creates a separate SQLite database, `StudyTaskTracker.WebApi/study-task-tracker-final.db`, with `Users` and `StudyTasks` tables. Each task references its owner through `OwnerId`.
 
 ## Register an account
 
@@ -42,3 +32,22 @@ Registration returns `201 Created` with the account ID and username. It returns 
 3. Run `GET /api/auth/me` in the same window. Expect `200 OK` with your account ID and username.
 
 For a command-line client, save the cookie from login and send it with your next request. The browser sends the cookie automatically in Swagger.
+
+## Try task ownership
+
+Sign in as `alice` and send `POST /api/tasks` in Swagger. The API assigns the task to your account.
+
+```json
+{
+  "title": "Finish lab report",
+  "course": "Databases",
+  "dueDate": "2026-12-10"
+}
+```
+
+1. Note the ID in the `201 Created` response. Run `GET /api/tasks` and find your task.
+2. Register and sign in as `bob` in a separate browser profile. His list contains only his own tasks. Trying to read, update, or delete Alice's task by ID returns `403 Forbidden`.
+3. Use Alice's session to update the task with `PUT /api/tasks/{id}`. Include the same task fields and set `"isCompleted": true`. Update and delete return `204 No Content` when they succeed. After deletion, fetching the task returns `404 Not Found`.
+4. Open Swagger in a session without a login and try `GET /api/tasks`. Expect `401 Unauthorized`.
+
+Tasks created before authentication was required are stored under the original demo account in SQLite.
