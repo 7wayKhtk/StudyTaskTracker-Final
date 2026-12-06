@@ -39,7 +39,7 @@ public sealed class TaskService(ITaskRepository repository)
         }
 
         task.UpdateDetails(title.Trim(), course.Trim(), dueDate, isCompleted);
-        return repository.SaveChanges() ? TaskOperationStatus.Succeeded : TaskOperationStatus.NotFound;
+        return repository.Update(task) ? TaskOperationStatus.Succeeded : TaskOperationStatus.NotFound;
     }
 
     public TaskOperationStatus Delete(int ownerId, int id)

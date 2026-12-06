@@ -25,8 +25,24 @@ internal sealed class SqliteTaskRepository(TrackerDbContext database) : ITaskRep
 
     public void Add(StudyTask task)
     {
+        using var transaction = database.Database.BeginTransaction();
+        EnsureCourseExists(task);
         database.StudyTasks.Add(task);
         database.SaveChanges();
+        transaction.Commit();
+    }
+
+    public bool Update(StudyTask task)
+    {
+        using var transaction = database.Database.BeginTransaction();
+        EnsureCourseExists(task);
+        if (!SaveChanges())
+        {
+            return false;
+        }
+
+        transaction.Commit();
+        return true;
     }
 
     public bool Delete(StudyTask task)
@@ -35,7 +51,16 @@ internal sealed class SqliteTaskRepository(TrackerDbContext database) : ITaskRep
         return SaveChanges();
     }
 
-    public bool SaveChanges()
+    private void EnsureCourseExists(StudyTask task)
+    {
+        database.Database.ExecuteSqlInterpolated($"""
+            INSERT INTO "Courses" ("OwnerId", "Name")
+            VALUES ({task.OwnerId}, {task.Course})
+            ON CONFLICT ("OwnerId", "Name") DO NOTHING;
+            """);
+    }
+
+    private bool SaveChanges()
     {
         try
         {

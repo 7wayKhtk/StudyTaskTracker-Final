@@ -17,6 +17,20 @@ namespace StudyTaskTracker.WebApi.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
 
+            modelBuilder.Entity("StudyTaskTracker.WebApi.Models.Course", b =>
+                {
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("OwnerId", "Name");
+
+                    b.ToTable("Courses", (string)null);
+                });
+
             modelBuilder.Entity("StudyTaskTracker.WebApi.Models.StudyTask", b =>
                 {
                     b.Property<int>("Id")
@@ -25,6 +39,7 @@ namespace StudyTaskTracker.WebApi.Data.Migrations
 
                     b.Property<string>("Course")
                         .IsRequired()
+                        .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("DueDate")
@@ -41,6 +56,8 @@ namespace StudyTaskTracker.WebApi.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "Course");
 
                     b.HasIndex("OwnerId", "DueDate");
 
@@ -82,11 +99,26 @@ namespace StudyTaskTracker.WebApi.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudyTaskTracker.WebApi.Models.Course", b =>
+                {
+                    b.HasOne("StudyTaskTracker.WebApi.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("StudyTaskTracker.WebApi.Models.StudyTask", b =>
                 {
                     b.HasOne("StudyTaskTracker.WebApi.Models.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudyTaskTracker.WebApi.Models.Course", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId", "Course")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

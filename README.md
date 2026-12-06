@@ -10,7 +10,7 @@ With the .NET 10 SDK installed, run this command from the repository root.
 dotnet run --project StudyTaskTracker.WebApi
 ```
 
-The API applies EF Core migrations on startup. It creates a separate SQLite database, `StudyTaskTracker.WebApi/study-task-tracker-final.db`, with `Users` and `StudyTasks` tables. Each task references its owner through `OwnerId`.
+The API applies EF Core migrations on startup. The SQLite database at `StudyTaskTracker.WebApi/study-task-tracker-final.db` contains `Users`, `Courses`, and `StudyTasks`. Each task references its owner through `OwnerId` and one of that owner's courses through the pair `(OwnerId, Course)`.
 
 ## Register an account
 
@@ -51,3 +51,18 @@ Sign in as `alice` and send `POST /api/tasks` in Swagger. The API assigns the ta
 4. Open Swagger in a session without a login and try `GET /api/tasks`. Expect `401 Unauthorized`.
 
 Tasks created before authentication was required are stored under the original demo account in SQLite.
+
+## Inspect courses in SQLite
+
+When you create or update a task, the API links it to your course using the `course` name in the request. Course names are case-sensitive within an account. The migration creates course rows from existing tasks and keeps their original names.
+
+Run this query in a SQLite client to count tasks per course. Use your account ID from `GET /api/auth/me` in place of `2`.
+
+```sql
+SELECT c.Name, COUNT(t.Id) AS TaskCount
+FROM Courses AS c
+LEFT JOIN StudyTasks AS t ON t.OwnerId = c.OwnerId AND t.Course = c.Name
+WHERE c.OwnerId = 2
+GROUP BY c.Name
+ORDER BY c.Name;
+```

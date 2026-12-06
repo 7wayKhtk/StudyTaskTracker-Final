@@ -8,6 +8,6 @@ public interface ITaskRepository
     StudyTask? FindForOwner(int ownerId, int id);
     bool ExistsForAnotherOwner(int ownerId, int id);
     void Add(StudyTask task);
+    bool Update(StudyTask task);
     bool Delete(StudyTask task);
-    bool SaveChanges();
 }
