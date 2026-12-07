@@ -12,6 +12,16 @@ dotnet run --project StudyTaskTracker.WebApi
 
 The API applies EF Core migrations on startup. The SQLite database at `StudyTaskTracker.WebApi/study-task-tracker-final.db` contains `Users`, `Courses`, and `StudyTasks`. Each task references its owner through `OwnerId` and one of that owner's courses through the pair `(OwnerId, Course)`.
 
+## Load sample data for the defense
+
+From the repository root, run the sample data command.
+
+```sh
+dotnet run --project StudyTaskTracker.WebApi -- --seed-demo
+```
+
+Each run adds a sample account with eight tasks across three courses. The due dates are relative to the day you run it and include completed, overdue, and upcoming coursework. The command prints a generated username and password, then exits. [Start the API](#run-locally), [sign in](#log-in-and-verify-the-session) with those credentials, and use `GET /api/tasks` to see the sample tasks.
+
 ## Register an account
 
 In Swagger, send `POST /api/auth/register` with a username and password.

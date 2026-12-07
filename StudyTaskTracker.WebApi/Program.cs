@@ -6,7 +6,11 @@ using StudyTaskTracker.WebApi.Data;
 using StudyTaskTracker.WebApi.Models;
 using StudyTaskTracker.WebApi.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+const string seedDemoArgument = "--seed-demo";
+bool seedDemo = args.Contains(seedDemoArgument, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(seedDemo
+    ? args.Where(argument => argument != seedDemoArgument).ToArray()
+    : args);
 
 string connectionString = new SqliteConnectionStringBuilder
 {
@@ -44,6 +48,16 @@ using (var scope = app.Services.CreateScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TrackerDbContext>();
     database.Database.Migrate();
+
+    if (seedDemo)
+    {
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+        var (username, password) = DemoData.CreateAccount(database, passwordHasher);
+        Console.WriteLine("Created a sample account for StudyTaskTracker.");
+        Console.WriteLine($"Username {username}");
+        Console.WriteLine($"Password {password}");
+        return;
+    }
 }
 
 app.UseExceptionHandler();
