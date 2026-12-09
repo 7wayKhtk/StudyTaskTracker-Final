@@ -19,9 +19,10 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
 
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<TaskResponse>>(StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<TaskResponse>> GetAll()
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public ActionResult<IReadOnlyList<TaskResponse>> GetAll([FromQuery] TaskListQuery options)
     {
-        return Ok(tasks.List(OwnerId).Select(TaskResponse.FromTask).ToList());
+        return Ok(tasks.List(OwnerId, options).Select(TaskResponse.FromTask).ToList());
     }
 
     [HttpGet("{id:int}")]

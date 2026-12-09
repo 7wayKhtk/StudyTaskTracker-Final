@@ -62,6 +62,25 @@ Sign in as `alice` and send `POST /api/tasks` in Swagger. The API assigns the ta
 
 Tasks created before authentication was required are stored under the original demo account in SQLite.
 
+## Search and filter your tasks
+
+Sign in and use the optional query parameters on `GET /api/tasks` in Swagger. The API applies them to your task list. A request without query parameters lists all your tasks in ID order.
+
+| Parameter | Effect |
+| --- | --- |
+| `search` | Find text in the title. ASCII letters match regardless of case, and characters such as `%` and `_` match literally. |
+| `course` | Match an exact course name, including its capitalization. |
+| `isCompleted` | Filter completed tasks with `true` or pending tasks with `false`. |
+| `dueFrom`, `dueTo` | Filter by inclusive due-date bounds in `YYYY-MM-DD` format. |
+| `sort` | Use `Id`, `DueDate`, or `DueDateDescending`. Tasks with the same due date are ordered by ID. |
+| `offset`, `limit` | Skip rows and cap the number returned after filtering and sorting. The offset starts at `0`. A supplied limit must be from `1` to `100`. |
+
+The following request returns the first two pending Databases tasks in due-date order. Set `offset=2` with the same filters to get the next page.
+
+```http
+GET /api/tasks?course=Databases&isCompleted=false&sort=DueDate&offset=0&limit=2
+```
+
 ## Inspect courses in SQLite
 
 When you create or update a task, the API links it to your course using the `course` name in the request. Course names are case-sensitive within an account. The migration creates course rows from existing tasks and keeps their original names.

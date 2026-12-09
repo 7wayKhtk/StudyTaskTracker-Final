@@ -1,13 +1,14 @@
 using StudyTaskTracker.WebApi.Data;
+using StudyTaskTracker.WebApi.Dtos;
 using StudyTaskTracker.WebApi.Models;
 
 namespace StudyTaskTracker.WebApi.Services;
 
 public sealed class TaskService(ITaskRepository repository)
 {
-    public IReadOnlyList<StudyTask> List(int ownerId)
+    public IReadOnlyList<StudyTask> List(int ownerId, TaskListQuery options)
     {
-        return repository.ListForOwner(ownerId);
+        return repository.ListForOwner(ownerId, options);
     }
 
     public (TaskOperationStatus Status, StudyTask? Task) Find(int ownerId, int id)

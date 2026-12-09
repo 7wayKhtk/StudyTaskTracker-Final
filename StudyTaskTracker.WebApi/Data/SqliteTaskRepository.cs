@@ -1,16 +1,57 @@
 using Microsoft.EntityFrameworkCore;
+using StudyTaskTracker.WebApi.Dtos;
 using StudyTaskTracker.WebApi.Models;
 
 namespace StudyTaskTracker.WebApi.Data;
 
 internal sealed class SqliteTaskRepository(TrackerDbContext database) : ITaskRepository
 {
-    public IReadOnlyList<StudyTask> ListForOwner(int ownerId)
+    public IReadOnlyList<StudyTask> ListForOwner(int ownerId, TaskListQuery options)
     {
-        return database.StudyTasks.AsNoTracking()
-            .Where(task => task.OwnerId == ownerId)
-            .OrderBy(task => task.Id)
-            .ToList();
+        IQueryable<StudyTask> query = database.StudyTasks.AsNoTracking()
+            .Where(task => task.OwnerId == ownerId);
+
+        if (options.Search is { Length: > 0 } search)
+        {
+            string escapedSearch = search.Replace("~", "~~").Replace("%", "~%").Replace("_", "~_");
+            string pattern = $"%{escapedSearch}%";
+            query = query.Where(task => EF.Functions.Like(task.Title, pattern, "~"));
+        }
+
+        if (options.Course is { Length: > 0 } course)
+        {
+            query = query.Where(task => task.Course == course);
+        }
+
+        if (options.IsCompleted is bool isCompleted)
+        {
+            query = query.Where(task => task.IsCompleted == isCompleted);
+        }
+
+        if (options.DueFrom is DateOnly dueFrom)
+        {
+            query = query.Where(task => task.DueDate >= dueFrom);
+        }
+
+        if (options.DueTo is DateOnly dueTo)
+        {
+            query = query.Where(task => task.DueDate <= dueTo);
+        }
+
+        IOrderedQueryable<StudyTask> ordered = options.Sort switch
+        {
+            TaskSortOrder.DueDate => query.OrderBy(task => task.DueDate).ThenBy(task => task.Id),
+            TaskSortOrder.DueDateDescending => query.OrderByDescending(task => task.DueDate).ThenBy(task => task.Id),
+            _ => query.OrderBy(task => task.Id)
+        };
+
+        IQueryable<StudyTask> page = options.Offset > 0 ? ordered.Skip(options.Offset) : ordered;
+        if (options.Limit is int limit)
+        {
+            page = page.Take(limit);
+        }
+
+        return page.ToList();
     }
 
     public StudyTask? FindForOwner(int ownerId, int id)

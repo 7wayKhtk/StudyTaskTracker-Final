@@ -1,10 +1,11 @@
+using StudyTaskTracker.WebApi.Dtos;
 using StudyTaskTracker.WebApi.Models;
 
 namespace StudyTaskTracker.WebApi.Data;
 
 public interface ITaskRepository
 {
-    IReadOnlyList<StudyTask> ListForOwner(int ownerId);
+    IReadOnlyList<StudyTask> ListForOwner(int ownerId, TaskListQuery options);
     StudyTask? FindForOwner(int ownerId, int id);
     bool ExistsForAnotherOwner(int ownerId, int id);
     void Add(StudyTask task);
