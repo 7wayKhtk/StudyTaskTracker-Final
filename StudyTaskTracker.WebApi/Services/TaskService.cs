@@ -11,6 +11,17 @@ public sealed class TaskService(ITaskRepository repository)
         return repository.ListForOwner(ownerId, options);
     }
 
+    public TaskSummaryResponse Summarize(int ownerId)
+    {
+        DateOnly asOf = DateOnly.FromDateTime(DateTime.Today);
+        IReadOnlyList<CourseTaskSummary> courses = repository.SummarizeCourses(ownerId, asOf);
+        return new TaskSummaryResponse(asOf,
+            courses.Sum(course => course.Total),
+            courses.Sum(course => course.Completed),
+            courses.Sum(course => course.Overdue),
+            courses);
+    }
+
     public (TaskOperationStatus Status, StudyTask? Task) Find(int ownerId, int id)
     {
         StudyTask? task = repository.FindForOwner(ownerId, id);

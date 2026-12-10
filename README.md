@@ -81,6 +81,12 @@ The following request returns the first two pending Databases tasks in due-date 
 GET /api/tasks?course=Databases&isCompleted=false&sort=DueDate&offset=0&limit=2
 ```
 
+## View your task summary
+
+Sign in and call `GET /api/tasks/summary` in Swagger. The report shows total, completed, pending, and overdue tasks for your account and for each of your courses. Courses with zero tasks appear with zero counts.
+
+`asOf` is the server's local date. An overdue task is pending with a due date before `asOf`. On the day you load the sample data, the report shows eight tasks, two completed, six pending, and two overdue.
+
 ## Inspect courses in SQLite
 
 When you create or update a task, the API links it to your course using the `course` name in the request. Course names are case-sensitive within an account. The migration creates course rows from existing tasks and keeps their original names.

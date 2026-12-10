@@ -25,6 +25,13 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
         return Ok(tasks.List(OwnerId, options).Select(TaskResponse.FromTask).ToList());
     }
 
+    [HttpGet("summary")]
+    [ProducesResponseType<TaskSummaryResponse>(StatusCodes.Status200OK)]
+    public ActionResult<TaskSummaryResponse> GetSummary()
+    {
+        return Ok(tasks.Summarize(OwnerId));
+    }
+
     [HttpGet("{id:int}")]
     [ProducesResponseType<TaskResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

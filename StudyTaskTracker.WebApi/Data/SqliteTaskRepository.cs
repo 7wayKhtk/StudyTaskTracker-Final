@@ -54,6 +54,26 @@ internal sealed class SqliteTaskRepository(TrackerDbContext database) : ITaskRep
         return page.ToList();
     }
 
+    public IReadOnlyList<CourseTaskSummary> SummarizeCourses(int ownerId, DateOnly asOf)
+    {
+        var summaries =
+            from course in database.Set<Course>()
+            where course.OwnerId == ownerId
+            join task in database.StudyTasks
+                on new { course.OwnerId, Course = course.Name } equals new { task.OwnerId, task.Course }
+                into courseTasks
+            from task in courseTasks.DefaultIfEmpty()
+            group task by course.Name into tasks
+            orderby tasks.Key
+            select new CourseTaskSummary(
+                tasks.Key,
+                tasks.Count(task => task != null),
+                tasks.Count(task => task != null && task.IsCompleted),
+                tasks.Count(task => task != null && !task.IsCompleted && task.DueDate < asOf));
+
+        return summaries.ToList();
+    }
+
     public StudyTask? FindForOwner(int ownerId, int id)
     {
         return database.StudyTasks.SingleOrDefault(task => task.OwnerId == ownerId && task.Id == id);
