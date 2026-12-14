@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StudyTaskTracker.WebApi/StudyTaskTracker.WebApi.csproj" />
+  <Project Path="StudyTaskTracker.Tests/StudyTaskTracker.Tests.csproj" />
+</Solution>

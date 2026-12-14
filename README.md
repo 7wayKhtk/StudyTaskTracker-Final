@@ -12,6 +12,18 @@ dotnet run --project StudyTaskTracker.WebApi
 
 The API applies EF Core migrations on startup. The SQLite database at `StudyTaskTracker.WebApi/study-task-tracker-final.db` contains `Users`, `Courses`, and `StudyTasks`. Each task references its owner through `OwnerId` and one of that owner's courses through the pair `(OwnerId, Course)`.
 
+## Run the integration tests
+
+From the repository root, run the suite with the .NET 10 SDK.
+
+```sh
+dotnet test
+```
+
+Each test uses a fresh in-memory SQLite database. The API tests start ASP.NET Core in the test process and exercise registration, login cookies, task ownership, CRUD, validation, search, pagination, and course summaries. A migration test checks that older tasks keep their IDs and owners when the API creates course records.
+
+To demonstrate the ownership check alone, run `dotnet test --filter FullyQualifiedName~OwnershipComesFromTheSession`. The test signs in as Alice and Bob, creates a task as Alice, and checks that Bob receives `403 Forbidden` when he tries to read, edit, or delete it.
+
 ## Load sample data for the defense
 
 From the repository root, run the sample data command.
