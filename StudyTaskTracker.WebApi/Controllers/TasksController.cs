@@ -18,6 +18,8 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     private int OwnerId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
 
     [HttpGet]
+    [EndpointSummary("List, search and filter your tasks")]
+    [EndpointDescription("Date bounds are inclusive. Course names are case-sensitive. Offset starts at zero and limit accepts 1–100.")]
     [ProducesResponseType<IReadOnlyList<TaskResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public ActionResult<IReadOnlyList<TaskResponse>> GetAll([FromQuery] TaskListQuery options)
@@ -26,6 +28,7 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     }
 
     [HttpGet("summary")]
+    [EndpointSummary("Count completed, pending and overdue tasks by course")]
     [ProducesResponseType<TaskSummaryResponse>(StatusCodes.Status200OK)]
     public ActionResult<TaskSummaryResponse> GetSummary()
     {
@@ -33,6 +36,7 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [EndpointSummary("Read one of your tasks")]
     [ProducesResponseType<TaskResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -43,6 +47,8 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Add a pending task to your account")]
+    [EndpointDescription("Supply a title, a course name and a due date (YYYY-MM-DD). A new course is created automatically.")]
     [ProducesResponseType<TaskResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public ActionResult<TaskResponse> Create(CreateTaskRequest request)
@@ -52,6 +58,7 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [EndpointSummary("Replace the title, course, due date and completion status")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -61,7 +68,19 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
         return ToResponse(tasks.Update(OwnerId, id, request.Title, request.Course, request.DueDate, request.IsCompleted));
     }
 
+    [HttpPatch("{id:int}/completion")]
+    [EndpointSummary("Mark a task complete or reopen it")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult SetCompletion(int id, TaskCompletionRequest request)
+    {
+        return ToResponse(tasks.SetCompletion(OwnerId, id, request.IsCompleted));
+    }
+
     [HttpDelete("{id:int}")]
+    [EndpointSummary("Delete a task from your account")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -60,11 +60,36 @@ public sealed class TaskTests
 
         using var read = await bob.GetAsync(path);
         using var update = await bob.PutAsJsonAsync(path, task with { Title = "Changed", IsCompleted = true });
+        using var complete = await bob.PatchAsJsonAsync(path + "/completion", new { isCompleted = true });
         using var deletion = await bob.DeleteAsync(path);
         Assert.Equal(HttpStatusCode.Forbidden, read.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, update.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, complete.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, deletion.StatusCode);
         Assert.Equal(task, await alice.GetFromJsonAsync<TaskResponse>(path));
+    }
+
+    [Fact]
+    public async Task CompletionCanBeRetriedOrReversedWithoutReplacingTaskDetails()
+    {
+        using var api = new TrackerApi();
+        using var client = await api.CreateSignedInClientAsync();
+        var task = await TrackerApi.CreateTaskAsync(client, "Lab", "Databases", DueDate);
+        string path = $"/api/tasks/{task.Id}";
+        string completion = path + "/completion";
+        foreach (bool isCompleted in new[] { true, true, false })
+        {
+            using var response = await client.PatchAsJsonAsync(completion, new { isCompleted, title = "Ignored" });
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+            Assert.Equal(task with { IsCompleted = isCompleted }, await client.GetFromJsonAsync<TaskResponse>(path));
+        }
+
+        using var invalid = await client.PatchAsJsonAsync(completion, new { });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        using var deletion = await client.DeleteAsync(path);
+        Assert.Equal(HttpStatusCode.NoContent, deletion.StatusCode);
+        using var missing = await client.PatchAsJsonAsync(completion, new { isCompleted = true });
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [Fact]

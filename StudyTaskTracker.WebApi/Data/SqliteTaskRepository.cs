@@ -106,6 +106,14 @@ internal sealed class SqliteTaskRepository(TrackerDbContext database) : ITaskRep
         return true;
     }
 
+    public bool SetCompletionForOwner(int ownerId, int id, bool isCompleted)
+    {
+        int affected = database.StudyTasks
+            .Where(task => task.OwnerId == ownerId && task.Id == id)
+            .ExecuteUpdate(update => update.SetProperty(task => task.IsCompleted, isCompleted));
+        return affected == 1;
+    }
+
     public bool Delete(StudyTask task)
     {
         database.StudyTasks.Remove(task);

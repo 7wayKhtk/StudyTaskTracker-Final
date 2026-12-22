@@ -89,11 +89,13 @@ public sealed class AuthenticationTests
 
     [Theory]
     [InlineData("GET", "/api/auth/me")]
+    [InlineData("POST", "/api/auth/logout")]
     [InlineData("GET", "/api/tasks")]
     [InlineData("GET", "/api/tasks/summary")]
     [InlineData("GET", "/api/tasks/1")]
     [InlineData("POST", "/api/tasks")]
     [InlineData("PUT", "/api/tasks/1")]
+    [InlineData("PATCH", "/api/tasks/1/completion")]
     [InlineData("DELETE", "/api/tasks/1")]
     public async Task ProtectedRoutesRejectAnonymousRequests(string method, string path)
     {
@@ -102,5 +104,21 @@ public sealed class AuthenticationTests
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         using var response = await client.SendAsync(request);
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LogoutClearsThisClientsCookieAndProtectsPrivateData()
+    {
+        using var api = new TrackerApi();
+        using var alice = await api.CreateSignedInClientAsync("alice");
+        using var bob = await api.CreateSignedInClientAsync("bob");
+
+        using var logout = await alice.PostAsync("/api/auth/logout", null);
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        using var current = await alice.GetAsync("/api/auth/me");
+        using var tasks = await alice.GetAsync("/api/tasks");
+        Assert.Equal(HttpStatusCode.Unauthorized, current.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, tasks.StatusCode);
+        Assert.Equal("bob", (await bob.GetFromJsonAsync<AccountResponse>("/api/auth/me"))?.Username);
     }
 }

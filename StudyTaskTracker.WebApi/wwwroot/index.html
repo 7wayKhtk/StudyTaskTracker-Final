@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Task Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/tracker.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <strong class="brand"><span class="mark" aria-hidden="true"></span>Study Task Tracker</strong>
+      <div id="account" hidden>
+        <span id="username"></span>
+        <button id="logout" type="button" class="quiet">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="notice" role="status">Loading your tasks…</p>
+    <button type="button" class="quiet" id="retry" hidden>Try again</button>
+    <section id="welcome" hidden aria-labelledby="welcome-title">
+      <div class="desk" aria-hidden="true">
+        <div class="book"><div class="label"><i></i><i></i><i></i></div></div>
+        <div class="pencil"></div>
+      </div>
+      <form id="auth">
+        <h1 id="welcome-title">Sign in</h1>
+        <p id="auth-intro">Access your coursework and deadlines.</p>
+        <label>Username
+          <input name="username" autocomplete="username" maxlength="30" required>
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        </label>
+        <p class="error" role="alert"></p>
+        <button class="primary" type="submit">Sign in</button>
+        <button class="link" id="switch" type="button">Create an account</button>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden aria-labelledby="tasks-title">
+      <div class="heading">
+        <div>
+          <time id="today"></time>
+          <h1 id="tasks-title">My tasks</h1>
+        </div>
+        <button class="primary" id="add" type="button"><span aria-hidden="true">＋</span> Add task</button>
+      </div>
+      <div class="layout">
+        <div class="tasks">
+          <div class="tools">
+            <label class="search">
+              <input id="search" type="search" aria-label="Search task titles" placeholder="Search tasks" maxlength="150">
+            </label>
+            <select id="sort" aria-label="Sort tasks">
+              <option value="DueDate">Due date ↑</option>
+              <option value="DueDateDescending">Due date ↓</option>
+              <option value="Id">Oldest added</option>
+            </select>
+          </div>
+          <div class="tabs" role="group" aria-label="Filter by status">
+            <button type="button" data-filter="total" aria-pressed="true">All <span></span></button>
+            <button type="button" data-filter="pending" aria-pressed="false">Pending <span></span></button>
+            <button type="button" data-filter="overdue" aria-pressed="false">Overdue <span></span></button>
+            <button type="button" data-filter="completed" aria-pressed="false">Done <span></span></button>
+          </div>
+          <ul id="tasks" aria-label="Tasks"></ul>
+          <p id="empty" role="status" hidden></p>
+        </div>
+        <aside>
+          <section class="progress" aria-labelledby="progress-title">
+            <div class="ring"><strong id="percent"></strong></div>
+            <div>
+              <h2 id="progress-title">Overall progress</h2>
+              <p id="completed"></p>
+            </div>
+          </section>
+          <section class="courses" aria-labelledby="courses-title">
+            <h2 id="courses-title">Courses</h2>
+            <div id="courses"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <template id="row">
+    <li>
+      <input type="checkbox">
+      <button class="details" type="button"><strong></strong><small></small></button>
+      <time></time>
+      <button class="quiet edit" type="button">Edit</button>
+    </li>
+  </template>
+  <dialog aria-labelledby="edit-title">
+    <form id="editor">
+      <h2 id="edit-title"></h2>
+      <fieldset id="fields">
+        <label>Task title<input name="title" maxlength="150" required></label>
+        <label>Course<input name="course" list="course-names" maxlength="80" required></label>
+        <datalist id="course-names"></datalist>
+        <label>Due date<input name="dueDate" type="date" required></label>
+      </fieldset>
+      <p id="confirmation" hidden></p>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="link danger" id="remove">Delete</button>
+        <button type="button" class="quiet" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Save task</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript>Enable JavaScript to sign in and manage your tasks.</noscript>
+</body>
+</html>

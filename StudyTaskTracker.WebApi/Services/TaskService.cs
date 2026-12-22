@@ -30,9 +30,7 @@ public sealed class TaskService(ITaskRepository repository)
             return (TaskOperationStatus.Succeeded, task);
         }
 
-        return (repository.ExistsForAnotherOwner(ownerId, id)
-            ? TaskOperationStatus.Forbidden
-            : TaskOperationStatus.NotFound, null);
+        return (MissingTaskStatus(ownerId, id), null);
     }
 
     public StudyTask Add(int ownerId, string title, string course, DateOnly dueDate)
@@ -54,6 +52,13 @@ public sealed class TaskService(ITaskRepository repository)
         return repository.Update(task) ? TaskOperationStatus.Succeeded : TaskOperationStatus.NotFound;
     }
 
+    public TaskOperationStatus SetCompletion(int ownerId, int id, bool isCompleted)
+    {
+        return repository.SetCompletionForOwner(ownerId, id, isCompleted)
+            ? TaskOperationStatus.Succeeded
+            : MissingTaskStatus(ownerId, id);
+    }
+
     public TaskOperationStatus Delete(int ownerId, int id)
     {
         var (status, task) = Find(ownerId, id);
@@ -63,5 +68,12 @@ public sealed class TaskService(ITaskRepository repository)
         }
 
         return repository.Delete(task) ? TaskOperationStatus.Succeeded : TaskOperationStatus.NotFound;
+    }
+
+    private TaskOperationStatus MissingTaskStatus(int ownerId, int id)
+    {
+        return repository.ExistsForAnotherOwner(ownerId, id)
+            ? TaskOperationStatus.Forbidden
+            : TaskOperationStatus.NotFound;
     }
 }

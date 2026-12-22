@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using StudyTaskTracker.WebApi.Data;
 using StudyTaskTracker.WebApi.Models;
 using StudyTaskTracker.WebApi.Services;
@@ -40,7 +41,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Study Task Tracker",
+        Version = "v1",
+        Description = "Register and log in under Auth. The browser sends the session cookie automatically. " +
+            "Use GET /api/auth/me to check the current account and POST /api/auth/logout to switch accounts."
+    });
+});
 
 var app = builder.Build();
 
@@ -61,10 +71,16 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseExceptionHandler();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.DocumentTitle = "Study Task Tracker API";
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Study Task Tracker v1");
+    });
 }
 
 app.UseAuthentication();

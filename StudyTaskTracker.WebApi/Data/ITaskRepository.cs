@@ -11,5 +11,6 @@ public interface ITaskRepository
     bool ExistsForAnotherOwner(int ownerId, int id);
     void Add(StudyTask task);
     bool Update(StudyTask task);
+    bool SetCompletionForOwner(int ownerId, int id, bool isCompleted);
     bool Delete(StudyTask task);
 }
